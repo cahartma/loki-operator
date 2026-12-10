@@ -23,7 +23,6 @@ import (
 	"k8s.io/apimachinery/pkg/types"
 	utilruntime "k8s.io/apimachinery/pkg/util/runtime"
 	clientgoscheme "k8s.io/client-go/kubernetes/scheme"
-	"k8s.io/utils/ptr"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -492,8 +491,8 @@ func TestCreateOrUpdateLokiStack_WhenGetReturnsNoError_UpdateObjects(t *testing.
 					Kind:               "LokiStack",
 					Name:               "my-stack",
 					UID:                "b23f9a38-9672-499f-8c29-15ede74d3ece",
-					Controller:         ptr.To(true),
-					BlockOwnerDeletion: ptr.To(true),
+					Controller:         new(true),
+					BlockOwnerDeletion: new(true),
 				},
 			})
 			return nil
@@ -567,8 +566,8 @@ func TestCreateOrUpdateLokiStack_WhenResourceNotOwnedByLokiStack_ReturnsError(t 
 			Kind:               "Deployment",
 			Name:               "some-other-owner",
 			UID:                "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
-			Controller:         ptr.To(true),
-			BlockOwnerDeletion: ptr.To(true),
+			Controller:         new(true),
+			BlockOwnerDeletion: new(true),
 		},
 	}
 
@@ -594,7 +593,7 @@ func TestCreateOrUpdateLokiStack_WhenResourceNotOwnedByLokiStack_ReturnsError(t 
 	require.Error(t, err)
 
 	var degradedErr *status.DegradedError
-	require.True(t, errors.As(err, &degradedErr), "Expected DegradedError")
+	require.ErrorAs(t, err, &degradedErr)
 	require.Equal(t, lokiv1.ReasonResourceOwnershipConflict, degradedErr.Reason)
 	require.Contains(t, degradedErr.Message, "Resource ownership conflict detected")
 	require.Contains(t, degradedErr.Message, "ConfigMap/my-stack-config", "Error message should list conflicting resources")
@@ -659,7 +658,7 @@ func TestCreateOrUpdateLokiStack_WhenResourceExistsWithoutOwner_ReturnsError(t *
 	require.Error(t, err)
 
 	var degradedErr *status.DegradedError
-	require.True(t, errors.As(err, &degradedErr), "Expected DegradedError")
+	require.ErrorAs(t, err, &degradedErr)
 	require.Equal(t, lokiv1.ReasonResourceOwnershipConflict, degradedErr.Reason)
 	require.Contains(t, degradedErr.Message, "Resource ownership conflict detected")
 	require.Contains(t, degradedErr.Message, "(unowned)", "Error message should indicate unowned resources")
@@ -823,8 +822,8 @@ func TestCreateOrUpdateLokiStack_WhenUpdateReturnsError_ContinueWithOtherObjects
 					Kind:               "LokiStack",
 					Name:               "my-stack",
 					UID:                "b23f9a38-9672-499f-8c29-15ede74d3ece",
-					Controller:         ptr.To(true),
-					BlockOwnerDeletion: ptr.To(true),
+					Controller:         new(true),
+					BlockOwnerDeletion: new(true),
 				},
 			})
 			return nil

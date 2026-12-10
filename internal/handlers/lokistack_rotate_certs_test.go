@@ -14,7 +14,6 @@ import (
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
-	"k8s.io/utils/ptr"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
@@ -402,8 +401,8 @@ func TestCreateOrRotateCertificates_WhenGetReturnsNoError_UpdateObjects(t *testi
 					Kind:               "LokiStack",
 					Name:               "my-stack",
 					UID:                "b23f9a38-9672-499f-8c29-15ede74d3ece",
-					Controller:         ptr.To(true),
-					BlockOwnerDeletion: ptr.To(true),
+					Controller:         new(true),
+					BlockOwnerDeletion: new(true),
 				},
 			})
 			return nil
@@ -578,8 +577,8 @@ func TestCreateOrRotateCertificates_WhenUpdateReturnsError_ContinueWithOtherObje
 					Kind:               "LokiStack",
 					Name:               "my-stack",
 					UID:                "b23f9a38-9672-499f-8c29-15ede74d3ece",
-					Controller:         ptr.To(true),
-					BlockOwnerDeletion: ptr.To(true),
+					Controller:         new(true),
+					BlockOwnerDeletion: new(true),
 				},
 			})
 			return nil
@@ -638,8 +637,8 @@ func TestCreateOrRotateCertificates_WhenResourceNotOwnedByLokiStack_ReturnsError
 			Kind:               "Deployment",
 			Name:               "some-other-owner",
 			UID:                "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
-			Controller:         ptr.To(true),
-			BlockOwnerDeletion: ptr.To(true),
+			Controller:         new(true),
+			BlockOwnerDeletion: new(true),
 		},
 	}
 
@@ -661,7 +660,7 @@ func TestCreateOrRotateCertificates_WhenResourceNotOwnedByLokiStack_ReturnsError
 	require.Error(t, err)
 
 	var degradedErr *status.DegradedError
-	require.True(t, errors.As(err, &degradedErr), "Expected DegradedError")
+	require.ErrorAs(t, err, &degradedErr)
 	require.Equal(t, lokiv1.ReasonResourceOwnershipConflict, degradedErr.Reason)
 	require.Contains(t, degradedErr.Message, "Resource ownership conflict detected")
 	require.Contains(t, degradedErr.Message, "certificate rotation")
@@ -707,7 +706,7 @@ func TestCreateOrRotateCertificates_WhenResourceExistsWithoutOwner_ReturnsError(
 	require.Error(t, err)
 
 	var degradedErr *status.DegradedError
-	require.True(t, errors.As(err, &degradedErr), "Expected DegradedError")
+	require.ErrorAs(t, err, &degradedErr)
 	require.Equal(t, lokiv1.ReasonResourceOwnershipConflict, degradedErr.Reason)
 	require.Contains(t, degradedErr.Message, "Resource ownership conflict detected")
 	require.Contains(t, degradedErr.Message, "(unowned)", "Error message should indicate unowned resources")
